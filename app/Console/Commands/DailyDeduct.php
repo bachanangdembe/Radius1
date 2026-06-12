@@ -28,7 +28,8 @@ class DailyDeduct extends Command
 
         foreach ($users as $user) {
             $service = $user->servicePlan;
-            $dailyRate = $service->price_gross / $service->expiration_limit;
+            $planDays = (int)$service->expiration_limit * 30;
+            $dailyRate = $service->price_gross / $planDays;
 
             if ($user->deposit < $dailyRate) {
                 continue;
@@ -41,7 +42,7 @@ class DailyDeduct extends Command
             }
 
             $base = $user->expiration && $user->expiration > now() ? $user->expiration : now();
-            $user->expiration = $base->copy()->addDay();
+            $user->expiration = $base->copy()->addDay()->setTime((int)now()->format('H'), (int)now()->format('i'), (int)now()->format('s'));
             $user->enableuser = true;
             $user->save();
 
@@ -57,10 +58,17 @@ class DailyDeduct extends Command
                 'vat' => 0,
                 'vat_percent' => 0,
                 'paymode' => 'auto',
+                'inv_type' => 'Auto Deduct',
                 'paid' => true,
                 'payment_completed_on' => now(),
                 'days_added' => 1,
-                'new_expiration' => $user->expiration->format('Y-m-d'),
+                'new_expiration' => $user->expiration,
+                'fullname' => trim(($user->firstname ?? '') . ' ' . ($user->lastname ?? '')),
+                'address' => $user->address ?? null,
+                'city' => $user->city ?? null,
+                'state' => $user->state ?? null,
+                'zip' => $user->zip ?? null,
+                'country' => $user->country ?? null,
             ]);
 
             $processed++;

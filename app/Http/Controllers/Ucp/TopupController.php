@@ -28,11 +28,12 @@ class TopupController extends Controller
             return back()->with('error', __('messages.insufficient_balance'));
         }
 
-        $dailyRate = $service->expiration_limit > 0 ? $price / $service->expiration_limit : $price;
+        $planDays = $service->expiration_limit > 0 ? (int)$service->expiration_limit * 30 : 30;
+        $dailyRate = $price / $planDays;
         $daysToExtend = 0;
 
         if ($user->deposit >= $price) {
-            $daysToExtend = $service->expiration_limit;
+            $daysToExtend = $planDays;
             $deductAmount = $price;
             $description = "Service renewal - {$service->srvname}";
         } else {
@@ -54,7 +55,7 @@ class TopupController extends Controller
                 $user->graced_at = null;
             }
             if ($daysToExtend > 0) {
-                $user->expiration = $base->copy()->addDays($daysToExtend);
+                $user->expiration = $base->copy()->addDays($daysToExtend)->setTime((int)now()->format('H'), (int)now()->format('i'), (int)now()->format('s'));
             }
             $user->enableuser = true;
         }
@@ -72,8 +73,16 @@ class TopupController extends Controller
             'vat' => 0,
             'vat_percent' => 0,
             'paymode' => 'balance',
+            'inv_type' => 'Balance Usage',
             'paid' => true,
             'payment_completed_on' => now(),
+            'new_expiration' => $user->expiration,
+            'fullname' => trim(($user->firstname ?? '') . ' ' . ($user->lastname ?? '')),
+            'address' => $user->address ?? null,
+            'city' => $user->city ?? null,
+            'state' => $user->state ?? null,
+            'zip' => $user->zip ?? null,
+            'country' => $user->country ?? null,
         ]);
 
         return back()->with('success', __('messages.service_renewed', ['days' => $daysToExtend]) . " Invoice #{$invNumber} generated.");

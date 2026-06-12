@@ -32,17 +32,15 @@
         }
         .sidebar {
             background: var(--sidebar-color);
-            min-height: 100vh;
-            border-right: 1px solid rgba(128,128,128,0.15);
-            padding-top: 0.5rem;
+            min-height: calc(100vh - 50px);
+            flex: 0 0 175px;
+            width: 175px;
         }
         .sidebar .nav-link {
-            color: #a0a5b0;
-            padding: 0.35rem 0.8rem;
-            border-radius: 0.3rem;
-            margin: 0.05rem 0.4rem;
-            transition: all 0.2s;
-            font-size: 0.85rem;
+            color: var(--text-color);
+            padding: 0.35rem 0.75rem;
+            font-size: 0.82rem;
+            border-left: 3px solid transparent;
         }
         .sidebar .nav-link:hover, .sidebar .nav-link.active {
             color: #fff;
@@ -50,7 +48,10 @@
         }
         .sidebar .nav-link i {
             margin-right: 0.4rem;
-            width: 1.1rem;
+            font-size: 0.9rem;
+        }
+        .sidebar .nav-section {
+            margin-top: 0.8rem;
         }
         .sidebar .nav-section {
             color: #6b7280;
@@ -64,11 +65,12 @@
             font-size: 0.85rem;
         }
         .sidebar .nav-section {
-            color: #6b7280;
+            color: var(--text-muted);
             font-size: 0.7rem;
             text-transform: uppercase;
-            letter-spacing: 0.08rem;
-            padding: 0.6rem 1rem 0.2rem;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+            padding: 0.4rem 0.75rem 0.2rem;
         }
         .main-content {
             padding: 0.5rem;
@@ -109,6 +111,9 @@
             font-size: 0.75rem;
             text-transform: uppercase;
             letter-spacing: 0.03rem;
+            text-decoration: underline;
+            text-underline-offset: 4px;
+            text-decoration-color: rgba(128,128,128,0.3);
             border-bottom: none;
             padding: 0.45rem 0.6rem;
         }
@@ -116,6 +121,12 @@
             padding: 0.3rem 0.4rem;
             font-size: 0.85rem;
         }
+        .table-col-sno { width:30px; text-align:center; }
+        .table-col-owner { width:90px; }
+        .table-col-status { width:80px; text-align:center; }
+        .table-col-actions { width:120px; text-align:center; white-space:nowrap; }
+        .table-col-sort { cursor:pointer; user-select:none; }
+        .table-col-sort:hover { color: var(--theme); }
         .form-control, .form-select {
             background: var(--bg-color);
             border: 1px solid rgba(128,128,128,0.15);
@@ -278,8 +289,8 @@
             background: rgba(128,128,128,0.3);
         }
         .sidebar .collapse .nav-link {
-            padding-left: 2.4rem;
-            font-size: 0.9rem;
+            padding-left: 1.8rem;
+            font-size: 0.78rem;
         }
         .sidebar .nav-link-toggle {
             cursor: pointer;
@@ -354,7 +365,7 @@
     <div class="top-header d-flex align-items-center justify-content-between">
         <div class="d-flex align-items-center gap-3">
             <a href="{{ route('admin.dashboard') }}" style="margin:0;padding:0;line-height:0;display:inline-block">
-                <img src="{{ asset('images/logo.png') }}" alt="{{ $companyName }}" width="150" style="margin:0;padding:0;display:block">
+                <img src="{{ asset('images/logo.png') }}" alt="{{ $companyName }}" height="55" style="margin:0;padding:0;display:block">
             </a>
             <div class="text-light d-flex flex-column" style="line-height:1.3">
                 <div class="fw-semibold" style="font-size:0.85rem;color:#fff">
@@ -433,11 +444,9 @@
     <div class="container-fluid">
         <div class="row">
             <div class="col-md-2 px-0 sidebar">
-                <div class="nav-section">{{ __('messages.dashboard') }}</div>
                 <nav class="nav flex-column">
                     <a class="nav-link" href="{{ route('admin.dashboard') }}"><i class="bi bi-speedometer2"></i>{{ __('messages.dashboard') }}</a>
                 </nav>
-                <div class="nav-section">{{ __('nav.billing_users') }}</div>
                 <nav class="nav flex-column">
                     <a class="nav-link nav-link-toggle" data-bs-toggle="collapse" href="#sub-billing" role="button" aria-expanded="false">
                         <i class="bi bi-people"></i> {{ __('nav.billing_users') }} <i class="bi bi-chevron-down float-end"></i>
@@ -455,7 +464,6 @@
                     </div>
                 </nav>
                 @if(auth('manager')->user()->maintain_aps || auth('manager')->user()->manage_olts)
-                <div class="nav-section">{{ __('nav.network') }}</div>
                 <nav class="nav flex-column">
                     <a class="nav-link nav-link-toggle" data-bs-toggle="collapse" href="#sub-network" role="button" aria-expanded="false">
                         <i class="bi bi-hdd-network"></i> {{ __('nav.network') }} <i class="bi bi-chevron-down float-end"></i>
@@ -469,7 +477,6 @@
                     </div>
                 </nav>
                 @endif
-                <div class="nav-section">{{ __('nav.cards_vouchers') }}</div>
                 <nav class="nav flex-column">
                     <a class="nav-link nav-link-toggle" data-bs-toggle="collapse" href="#sub-cards" role="button" aria-expanded="false">
                         <i class="bi bi-card-list"></i> {{ __('nav.cards_vouchers') }} <i class="bi bi-chevron-down float-end"></i>
@@ -481,7 +488,6 @@
                     </div>
                 </nav>
                 @if(auth('manager')->user()->list_services)
-                <div class="nav-section">{{ __('nav.billing') }}</div>
                 <nav class="nav flex-column">
                     <a class="nav-link nav-link-toggle" data-bs-toggle="collapse" href="#sub-rates" role="button" aria-expanded="false">
                         <i class="bi bi-calculator"></i> {{ __('nav.billing') }} <i class="bi bi-chevron-down float-end"></i>
@@ -494,7 +500,6 @@
                 </nav>
                 @endif
                 @if(auth('manager')->user()->list_managers)
-                <div class="nav-section">{{ __('nav.system') }}</div>
                 <nav class="nav flex-column">
                     <a class="nav-link nav-link-toggle" data-bs-toggle="collapse" href="#sub-system" role="button" aria-expanded="false">
                         <i class="bi bi-gear"></i> {{ __('nav.system') }} <i class="bi bi-chevron-down float-end"></i>
@@ -507,7 +512,6 @@
                     </div>
                 </nav>
                 @endif
-                <div class="nav-section">{{ __('nav.reports') }}</div>
                 <nav class="nav flex-column">
                     <a class="nav-link nav-link-toggle" data-bs-toggle="collapse" href="#sub-reports" role="button" aria-expanded="false">
                         <i class="bi bi-graph-up"></i> {{ __('nav.reports') }} <i class="bi bi-chevron-down float-end"></i>
@@ -526,7 +530,7 @@
                     </div>
                 </nav>
             </div>
-            <div class="col-md-10 main-content">
+            <div class="main-content" style="flex:1;min-width:0">
                 @if(session('success'))
                     <div id="flashAlert" class="alert alert-success alert-dismissible fade show" role="alert">
                         {{ session('success') }}

@@ -16,9 +16,19 @@ class User extends Authenticatable
         'language', 'invoice_alert', 'email_alert', 'sms_alert',
         'edit_ucp_profile', 'edit_ucp_password',
         'geolocation', 'total_limit', 'dl_limit', 'ul_limit', 'online_time_limit',
-        'dl_rate', 'ul_rate',
+        'dl_rate', 'ul_rate', 'simuse',
         'enableuser', 'acctype', 'owner', 'createdon', 'deposit', 'service', 'groupname', 'expiration', 'graced_at',
+        'mac', 'static_ip', 'ippool', 'ip_mode',
     ];
+
+    public function setPasswordAttribute($value)
+    {
+        if ($value && !preg_match('/^[0-9a-f]{32}$/i', $value)) {
+            $this->attributes['password'] = md5($value);
+        } else {
+            $this->attributes['password'] = $value;
+        }
+    }
 
     protected $casts = [
         'enableuser' => 'boolean',
@@ -30,6 +40,7 @@ class User extends Authenticatable
         'edit_ucp_password' => 'boolean',
         'deposit' => 'decimal:2',
         'acctype' => 'integer',
+        'simuse' => 'integer',
         'expiration' => 'datetime',
         'graced_at' => 'datetime',
         'createdon' => 'datetime',

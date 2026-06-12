@@ -109,50 +109,20 @@
     <div class="card mb-4">
         <div class="card-header">{{ __('messages.limits_quotas') }}</div>
         <div class="card-body">
-            <h6 class="text-muted mb-3">{{ __('messages.time_traffic') }}</h6>
-            <div class="row g-3 mb-4">
+            <div class="row g-3">
                 <div class="col-md-3">
                     <label class="form-label">{{ __('messages.expiration_limit_days') }}</label>
-                    <input type="number" name="expiration_limit" class="form-control" value="{{ old('expiration_limit') }}">
+                    <div class="input-group">
+                        <input type="number" name="expiration_limit" class="form-control" value="{{ old('expiration_limit') }}">
+                        <select name="expiration_unit" class="form-select" style="flex:0 0 auto;width:90px">
+                            <option value="months" {{ old('expiration_unit') !== 'days' ? 'selected' : '' }}>{{ __('messages.months') }}</option>
+                            <option value="days" {{ old('expiration_unit') === 'days' ? 'selected' : '' }}>{{ __('messages.days') }}</option>
+                        </select>
+                    </div>
                 </div>
                 <div class="col-md-3">
                     <label class="form-label">{{ __('messages.online_time_limit_min') }}</label>
                     <input type="number" name="online_time_limit" class="form-control" value="{{ old('online_time_limit') }}">
-                </div>
-                <div class="col-md-3">
-                    <div class="form-check form-switch mt-4">
-                        <input type="hidden" name="add_mode_date" value="0">
-                        <input type="checkbox" name="add_mode_date" class="form-check-input" value="1" {{ old('add_mode_date') ? 'checked' : '' }} id="add_mode_date">
-                        <label class="form-check-label" for="add_mode_date">{{ __('messages.add_mode_date') }}</label>
-                    </div>
-                    <input type="text" name="date_unit" class="form-control mt-2" placeholder="{{ __('messages.date_unit') }}" value="{{ old('date_unit') }}">
-                </div>
-                <div class="col-md-3">
-                    <div class="form-check form-switch mt-4">
-                        <input type="hidden" name="add_mode_traffic" value="0">
-                        <input type="checkbox" name="add_mode_traffic" class="form-check-input" value="1" {{ old('add_mode_traffic') ? 'checked' : '' }} id="add_mode_traffic">
-                        <label class="form-check-label" for="add_mode_traffic">{{ __('messages.add_mode_traffic') }}</label>
-                    </div>
-                    <div class="row mt-2 g-1">
-                        <div class="col-4"><input type="text" name="traffic_unit_dl" class="form-control form-control-sm" placeholder="{{ __('messages.dl_short') }}" value="{{ old('traffic_unit_dl') }}"></div>
-                        <div class="col-4"><input type="text" name="traffic_unit_ul" class="form-control form-control-sm" placeholder="{{ __('messages.ul_short') }}" value="{{ old('traffic_unit_ul') }}"></div>
-                        <div class="col-4"><input type="text" name="traffic_unit_total" class="form-control form-control-sm" placeholder="{{ __('messages.total') }}" value="{{ old('traffic_unit_total') }}"></div>
-                    </div>
-                </div>
-                <div class="col-md-3">
-                    <div class="form-check form-switch mt-4">
-                        <input type="hidden" name="add_mode_time" value="0">
-                        <input type="checkbox" name="add_mode_time" class="form-check-input" value="1" {{ old('add_mode_time') ? 'checked' : '' }} id="add_mode_time">
-                        <label class="form-check-label" for="add_mode_time">{{ __('messages.add_mode_time') }}</label>
-                    </div>
-                    <input type="text" name="time_unit" class="form-control mt-2" placeholder="{{ __('messages.time_unit') }}" value="{{ old('time_unit') }}">
-                </div>
-                <div class="col-md-3">
-                    <div class="form-check form-switch mt-4">
-                        <input type="hidden" name="reset_ctr" value="0">
-                        <input type="checkbox" name="reset_ctr" class="form-check-input" value="1" {{ old('reset_ctr') ? 'checked' : '' }} id="reset_ctr">
-                        <label class="form-check-label" for="reset_ctr">{{ __('messages.reset_counter') }}</label>
-                    </div>
                 </div>
             </div>
             <hr>

@@ -54,6 +54,7 @@
                 <table class="table table-sm">
                     <tr><th style="width:180px">{{ __('messages.ip_address') }}</th><td>{{ $user->static_ip ?? '-' }}</td></tr>
                     <tr><th>{{ __('messages.mac_address') }}</th><td>{{ $user->mac ?? '-' }}</td></tr>
+                    <tr><th>{{ __('messages.simultaneous_use') }}</th><td>{{ $user->simuse ?? '0' }}</td></tr>
                     <tr><th>{{ __('messages.ip_pool') }}</th><td>{{ $user->servicePlan?->ippool ?? '-' }}</td></tr>
                     <tr><th>{{ __('messages.caller_id') }}</th><td>{{ $user->callerid ?? '-' }}</td></tr>
                 </table>

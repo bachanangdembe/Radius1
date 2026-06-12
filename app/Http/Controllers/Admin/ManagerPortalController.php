@@ -49,6 +49,7 @@ class ManagerPortalController extends Controller
             'vat' => 0,
             'vat_percent' => 0,
             'paymode' => 'deposit',
+            'inv_type' => 'Deposit',
             'paid' => false,
             'gw_transaction_id' => $transaction->id,
         ]);

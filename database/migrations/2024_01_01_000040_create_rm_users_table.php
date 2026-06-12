@@ -13,7 +13,7 @@ class CreateRmUsersTable extends Migration
             $table->string('password', 64)->nullable();
             $table->boolean('enableuser')->default(true);
             $table->tinyInteger('acctype')->default(0);
-            $table->date('expiration')->nullable();
+            $table->dateTime('expiration')->nullable();
             $table->dateTime('createdon')->nullable();
             $table->string('owner', 32)->nullable()->index();
             $table->string('firstname', 64)->nullable();

@@ -3,7 +3,6 @@ namespace App\Http\Controllers\Ucp;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
 
 class RegisterController extends Controller
@@ -31,7 +30,7 @@ class RegisterController extends Controller
 
         $user = new User;
         $user->username = $validated['username'];
-        $user->password = Hash::make($validated['password']);
+        $user->password = $validated['password'];
         $user->firstname = $validated['firstname'];
         $user->lastname = $validated['lastname'];
         $user->email = $validated['email'];

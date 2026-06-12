@@ -49,6 +49,7 @@ class ServiceController extends Controller
             'ul_limit' => 'nullable|integer',
             'total_limit' => 'nullable|integer',
             'expiration_limit' => 'nullable|integer',
+            'expiration_unit' => 'nullable|string|in:days,months',
             'online_time_limit' => 'nullable|integer',
             'dl_rate' => 'nullable|integer',
             'ul_rate' => 'nullable|integer',
@@ -72,6 +73,8 @@ class ServiceController extends Controller
 
         $validated['available_for_managers'] = $request->has('available_for_managers') ? implode(',', $request->available_for_managers) : null;
         $validated['allowed_nasses'] = $request->has('allowed_nasses') ? implode(',', $request->allowed_nasses) : null;
+
+        unset($validated['expiration_unit']);
 
         $service = Service::create($validated);
         return redirect()->route('admin.services.index')->with('success', "Service {$service->srvname} created.");
@@ -106,6 +109,7 @@ class ServiceController extends Controller
             'ul_limit' => 'nullable|integer',
             'total_limit' => 'nullable|integer',
             'expiration_limit' => 'nullable|integer',
+            'expiration_unit' => 'nullable|string|in:days,months',
             'online_time_limit' => 'nullable|integer',
             'dl_rate' => 'nullable|integer',
             'ul_rate' => 'nullable|integer',
@@ -129,6 +133,8 @@ class ServiceController extends Controller
 
         $validated['available_for_managers'] = $request->has('available_for_managers') ? implode(',', $request->available_for_managers) : null;
         $validated['allowed_nasses'] = $request->has('allowed_nasses') ? implode(',', $request->allowed_nasses) : null;
+
+        unset($validated['expiration_unit']);
 
         $service->update($validated);
         return redirect()->route('admin.services.index')->with('success', "Service {$service->srvname} updated.");

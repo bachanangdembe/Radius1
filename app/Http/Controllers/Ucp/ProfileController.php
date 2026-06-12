@@ -4,7 +4,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Invoice;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Hash;
+
 
 class ProfileController extends Controller
 {
@@ -50,11 +50,20 @@ class ProfileController extends Controller
             'new_password' => 'required|string|min:6|confirmed',
         ]);
 
-        if (!Hash::check($request->current_password, $user->password)) {
+        $stored = $user->password;
+        $valid = false;
+        if (strlen($stored) === 60 && preg_match('/^\$2[ayb]\$/', $stored)) {
+            $valid = password_verify($request->current_password, $stored);
+        } elseif (preg_match('/^[0-9a-f]{32}$/i', $stored)) {
+            $valid = md5($request->current_password) === $stored;
+        } else {
+            $valid = $stored === $request->current_password;
+        }
+        if (!$valid) {
             return back()->withErrors(['current_password' => 'Current password is incorrect.']);
         }
 
-        $user->update(['password' => Hash::make($request->new_password)]);
+        $user->update(['password' => $request->new_password]);
         return redirect()->route('ucp.profile')->with('success', 'Password changed.');
     }
 }

@@ -149,7 +149,7 @@
                 </div>
                 @endif
                 <div class="col-md-3">
-                    <label class="form-label small mb-0">{{ __('messages.mac_address') }}</label>
+                    <label class="form-label small mb-0">{{ __('messages.mac_address') }} <span id="mac-hint" class="text-danger fw-bold" style="display:none">*</span></label>
                     <input type="text" name="mac" class="form-control form-control-sm @error('mac') is-invalid @enderror" value="{{ old('mac') }}" placeholder="xx:xx:xx:xx:xx:xx">
                     @error('mac')<div class="invalid-feedback">{{ $message }}</div>@enderror
                 </div>
@@ -157,6 +157,11 @@
                     <label class="form-label small mb-0">{{ __('messages.online_time') }}</label>
                     <input type="number" name="online_time_limit" class="form-control form-control-sm @error('online_time_limit') is-invalid @enderror" value="{{ old('online_time_limit') }}">
                     @error('online_time_limit')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small mb-0">{{ __('messages.simultaneous_use') }}</label>
+                    <input type="number" name="simuse" class="form-control form-control-sm @error('simuse') is-invalid @enderror" value="{{ old('simuse', '1') }}" min="0">
+                    @error('simuse')<div class="invalid-feedback">{{ $message }}</div>@enderror
                 </div>
                 <div class="col-md-3">
                     <label class="form-label small mb-0">{{ __('messages.dl_rate') }}</label>
@@ -214,4 +219,13 @@
         <a href="{{ route('admin.users.index') }}" class="btn btn-outline-secondary">{{ __('messages.cancel') }}</a>
     </div>
 </form>
+<script>
+document.querySelector('[name="acctype"]')?.addEventListener('change', function() {
+    var hint = document.getElementById('mac-hint');
+    if (!hint) return;
+    hint.style.display = this.value == '8' ? 'inline' : 'none';
+    document.querySelector('[name="mac"]').required = this.value == '8';
+});
+document.querySelector('[name="acctype"]')?.dispatchEvent(new Event('change'));
+</script>
 @endsection

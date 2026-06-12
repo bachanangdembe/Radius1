@@ -17,7 +17,7 @@ class Invoice extends Model
         'balance' => 'decimal:2',
         'inv_date' => 'datetime',
         'payment_completed_on' => 'datetime',
-        'new_expiration' => 'date',
+        'new_expiration' => 'datetime',
     ];
 
     public function user()

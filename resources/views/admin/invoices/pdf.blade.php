@@ -5,9 +5,10 @@
     <title>{{ __('messages.invoice') }} {{ $invoice->inv_number }}</title>
     <style>
         body { font-family: 'Times New Roman', Times, serif; font-size: 14px; color: #333; margin: 40px; }
-        .header { text-align: center; margin-bottom: 30px; }
+        .header { width: 100%; margin-bottom: 20px; }
+        .header td { vertical-align: middle; }
         .header h1 { margin: 0; font-size: 24px; }
-        .header p { margin: 5px 0; color: #666; }
+        .header p { margin: 2px 0; color: #666; }
         .details { width: 100%; margin-bottom: 20px; }
         .details td { padding: 4px 8px; }
         table.items { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
@@ -22,12 +23,17 @@
     </style>
 </head>
 <body>
-    <div class="header">
-        <h1>{{ strtoupper(__('messages.invoice')) }}</h1>
-        <p>{{ config('app.name', 'RadiusManager') }}</p>
-        <p>{{ __('messages.invoice_no') }}: {{ $invoice->inv_number }}</p>
-        <p>{{ __('messages.date') }}: {{ $invoice->inv_date ? $invoice->inv_date->format('Y-m-d') : '-' }}</p>
-    </div>
+@php $companyName = App\Models\Setting::where('setting', 'company_name')->value('value') ?? config('app.name', 'RadiusManager'); @endphp
+    <table class="header">
+        <tr>
+            <td style="width:180px"><img src="{{ asset('images/logo.png') }}" alt="{{ $companyName }}" height="55"></td>
+            <td style="text-align:right">
+                <h1>{{ strtoupper(__('messages.invoice')) }}</h1>
+                <p>{{ __('messages.invoice_no') }}: {{ $invoice->inv_number }}</p>
+                <p>{{ __('messages.date') }}: {{ $invoice->inv_date ? $invoice->inv_date->format('Y-m-d') : '-' }}</p>
+            </td>
+        </tr>
+    </table>
     <table class="details">
         <tr><td><strong>{{ __('messages.bill_to') }}:</strong></td><td>{{ $invoice->fullname ?? $invoice->username ?? '-' }}</td></tr>
         @if($invoice->address)<tr><td></td><td>{{ $invoice->address }}</td></tr>@endif

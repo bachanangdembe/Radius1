@@ -48,7 +48,9 @@ class UserController extends Controller
         if ($request->status === 'expired') {
             $query->where('expiration', '<', now());
         }
-        $users = $query->orderBy('createdon', 'desc')->paginate(20)->withQueryString();
+        $sort = in_array($request->sort, ['username', 'firstname', 'owner', 'createdon', 'expiration']) ? $request->sort : 'createdon';
+        $dir = $request->dir === 'asc' ? 'asc' : 'desc';
+        $users = $query->orderBy($sort, $dir)->paginate(20)->withQueryString();
         $services = Service::orderBy('srvname')->get();
         $managers = Manager::orderBy('managername')->get();
         return view('admin.users.index', compact('users', 'services', 'managers'));
@@ -62,7 +64,7 @@ class UserController extends Controller
         return view('admin.users.create', compact('services', 'groups', 'managers'));
     }
 
-    public function store(Request $request)
+    public function store(Request $request, RadiusSyncService $radiusSync)
     {
         $validated = $request->validate([
             'username' => 'required|string|max:32|unique:rm_users,username',
@@ -84,7 +86,16 @@ class UserController extends Controller
             'edit_ucp_password' => 'boolean',
             'deposit' => 'nullable|numeric',
             'expiration' => 'nullable|date',
+            'simuse' => 'nullable|integer|min:0',
+            'mac' => 'nullable|string|regex:/^([0-9A-Fa-f]{2}[:-]){5}([0-9A-Fa-f]{2})$/|unique:rm_users,mac',
+            'static_ip' => 'nullable|ip',
+            'ippool' => 'nullable|string|max:32',
+            'ip_mode' => 'nullable|string|in:dhcp,pppoe,hotspot',
         ]);
+
+        if ($validated['acctype'] == 8 && empty($validated['mac'])) {
+            return back()->withErrors(['mac' => __('messages.mac_required_for_dhcp')])->withInput();
+        }
 
         if (auth('manager')->user()->username !== 'admin' && !auth('manager')->user()->access_all_users) {
             $validated['owner'] = auth('manager')->user()->managername;
@@ -93,7 +104,14 @@ class UserController extends Controller
             unset($validated['expiration'], $validated['deposit'], $validated['static_ip']);
         }
         $validated['createdon'] = now();
+        if (!isset($validated['simuse'])) {
+            $validated['simuse'] = 1;
+        }
+        if (!isset($validated['expiration'])) {
+            $validated['expiration'] = now();
+        }
         $user = User::create($validated);
+        $radiusSync->syncUser($user);
         return redirect()->route('admin.users.index')->with('success', "User {$user->username} created.");
     }
 
@@ -122,7 +140,7 @@ class UserController extends Controller
         return view('admin.users.edit', compact('user', 'services', 'groups', 'managers'));
     }
 
-    public function update(Request $request, $id)
+    public function update(Request $request, $id, RadiusSyncService $radiusSync)
     {
         $user = User::findOrFail($id);
         $validated = $request->validate([
@@ -144,7 +162,16 @@ class UserController extends Controller
             'edit_ucp_password' => 'boolean',
             'deposit' => 'nullable|numeric',
             'expiration' => 'nullable|date',
+            'simuse' => 'nullable|integer|min:0',
+            'mac' => 'nullable|string|regex:/^([0-9A-Fa-f]{2}[:-]){5}([0-9A-Fa-f]{2})$/|unique:rm_users,mac,' . $user->username . ',username',
+            'static_ip' => 'nullable|ip',
+            'ippool' => 'nullable|string|max:32',
+            'ip_mode' => 'nullable|string|in:dhcp,pppoe,hotspot',
         ]);
+
+        if ($validated['acctype'] == 8 && empty($validated['mac'])) {
+            return back()->withErrors(['mac' => __('messages.mac_required_for_dhcp')])->withInput();
+        }
 
         if (empty($validated['password'])) {
             unset($validated['password']);
@@ -154,13 +181,14 @@ class UserController extends Controller
         }
         if (!auth('manager')->user()->edit_privileged_user_data) {
             unset($validated['service'], $validated['groupname'], $validated['expiration'], $validated['deposit']);
-            unset($validated['static_ip'], $validated['online_time_limit']);
+            unset($validated['static_ip'], $validated['online_time_limit'], $validated['simuse']);
             unset($validated['dl_rate'], $validated['ul_rate']);
         }
         if (!auth('manager')->user()->edit_mac_address) {
             unset($validated['mac']);
         }
         $user->update($validated);
+        $radiusSync->syncUser($user);
         return redirect()->route('admin.users.index')->with('success', "User {$user->username} updated.");
     }
 
@@ -224,7 +252,7 @@ class UserController extends Controller
             ->with('success', "Grace period of {$graceDays} days applied to {$user->username}.");
     }
 
-    public function topup(Request $request, $id)
+    public function topup(Request $request, $id, RadiusSyncService $radiusSync)
     {
         $user = User::findOrFail($id);
         $amount = (float) $request->input('amount', 0);
@@ -245,21 +273,28 @@ class UserController extends Controller
             ]);
         }
         $service = $user->servicePlan;
-        if ($service && $service->expiration_limit > 0) {
-            $base = $user->expiration && $user->expiration > now() ? $user->expiration : now();
-            $extendDays = $service->expiration_limit;
-            if ($user->graced_at) {
-                $graceDays = (int) Setting::where('setting', 'grace_period')->value('value');
-                $extendDays -= $graceDays;
-                $user->graced_at = null;
-            }
-            if ($extendDays > 0) {
-                $user->expiration = $base->copy()->addDays($extendDays);
-            }
+        $extendDays = 0;
+        if ($service && $service->expiration_limit > 0 && $service->price_gross > 0) {
+            $planDays = (int)$service->expiration_limit * 30;
+            $dailyRate = $service->price_gross / $planDays;
+            $extendDays = (int)floor($amount / $dailyRate);
+        }
+        $base = $user->expiration && $user->expiration > now() ? $user->expiration : now();
+        if ($user->graced_at) {
+            $graceDays = (int) Setting::where('setting', 'grace_period')->value('value');
+            $user->graced_at = null;
+        } else {
+            $graceDays = 0;
+        }
+        if ($extendDays > 0) {
+            $user->expiration = $base->copy()->addDays($extendDays)->setTime((int)now()->format('H'), (int)now()->format('i'), (int)now()->format('s'));
+        }
+        if ($extendDays > 0 || ($service && $service->expiration_limit > 0)) {
             $user->enableuser = true;
         }
         $user->deposit = 0;
         $user->save();
+        $radiusSync->syncUser($user);
         $vatPercent = $service ? (float)($service->vat ?? 0) : 0;
         $serviceName = $service ? $service->srvname : 'N/A';
         $netAmount = $vatPercent > 0 ? round($amount / (1 + ($vatPercent / 100)), 2) : $amount;
@@ -276,17 +311,25 @@ class UserController extends Controller
             'vat' => $vatAmount,
             'vat_percent' => $vatPercent,
             'paymode' => 'topup',
+            'inv_type' => 'Topup',
             'payment_completed_on' => now(),
             'paid' => true,
-            'new_expiration' => $user->expiration ? $user->expiration->format('Y-m-d') : null,
-            'days_added' => $service ? $service->expiration_limit : 0,
+            'new_expiration' => $user->expiration ? $user->expiration : null,
+            'days_added' => $extendDays,
+            'fullname' => trim(($user->firstname ?? '') . ' ' . ($user->lastname ?? '')),
+            'address' => $user->address ?? null,
+            'city' => $user->city ?? null,
+            'state' => $user->state ?? null,
+            'zip' => $user->zip ?? null,
+            'country' => $user->country ?? null,
         ]);
         return back()->with('success', "Topup of {$amount} applied to {$user->username}. Invoice #{$invNumber} generated.");
     }
 
-    public function destroy($id)
+    public function destroy($id, RadiusSyncService $radiusSync)
     {
         $user = User::findOrFail($id);
+        $radiusSync->removeUser($user);
         $user->delete();
         return redirect()->route('admin.users.index')->with('success', "User {$user->username} deleted.");
     }

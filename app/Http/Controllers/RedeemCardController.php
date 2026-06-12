@@ -63,8 +63,15 @@ class RedeemCardController extends Controller
             'vat' => 0,
             'vat_percent' => 0,
             'paymode' => 'card',
+            'inv_type' => 'Redeem Card',
             'payment_completed_on' => now(),
             'paid' => true,
+            'fullname' => trim(($user->firstname ?? '') . ' ' . ($user->lastname ?? '')),
+            'address' => $user->address ?? null,
+            'city' => $user->city ?? null,
+            'state' => $user->state ?? null,
+            'zip' => $user->zip ?? null,
+            'country' => $user->country ?? null,
         ]);
 
         return back()->with('success', "Card {$card->pin} redeemed successfully. {$card->gross_value} credited to {$user->username}.");

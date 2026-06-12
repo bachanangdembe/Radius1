@@ -182,7 +182,7 @@
                     @error('static_ip')<div class="invalid-feedback">{{ $message }}</div>@enderror
                 </div>
                 <div class="col-md-3">
-                    <label class="form-label">{{ __('messages.mac_address') }}</label>
+                    <label class="form-label">{{ __('messages.mac_address') }} <span id="mac-hint" class="text-danger fw-bold" style="display:none">*</span></label>
                     @php $canEditMac = auth('manager')->user()->edit_mac_address; @endphp
                     @if($canEditMac)
                     <input type="text" name="mac" class="form-control @error('mac') is-invalid @enderror" value="{{ old('mac', $user->mac) }}" placeholder="xx:xx:xx:xx:xx:xx">
@@ -199,6 +199,15 @@
                     <input type="text" class="form-control" value="{{ $user->online_time_limit ?? '-' }}" disabled>
                     @endif
                     @error('online_time_limit')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">{{ __('messages.simultaneous_use') }}</label>
+                    @if($canEditPrivileged)
+                    <input type="number" name="simuse" class="form-control @error('simuse') is-invalid @enderror" value="{{ old('simuse', $user->simuse) }}" min="0">
+                    @else
+                    <input type="text" class="form-control" value="{{ $user->simuse ?? '0' }}" disabled>
+                    @endif
+                    @error('simuse')<div class="invalid-feedback">{{ $message }}</div>@enderror
                 </div>
                 <div class="col-md-3">
                     <label class="form-label">{{ __('messages.dl_rate') }}</label>
@@ -313,5 +322,13 @@ document.getElementById('graceModal').addEventListener('show.bs.modal', function
     var button = event.relatedTarget;
     document.getElementById('graceForm').action = button.getAttribute('data-action');
 });
+document.querySelector('[name="acctype"]')?.addEventListener('change', function() {
+    var hint = document.getElementById('mac-hint');
+    if (!hint) return;
+    hint.style.display = this.value == '8' ? 'inline' : 'none';
+    var macInput = document.querySelector('[name="mac"]');
+    if (macInput) macInput.required = this.value == '8';
+});
+document.querySelector('[name="acctype"]')?.dispatchEvent(new Event('change'));
 </script>
 @endsection

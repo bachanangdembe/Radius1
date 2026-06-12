@@ -136,6 +136,8 @@ return [
     'network' => 'नेटवर्क',
     'ip_address' => 'आईपी ठेगाना',
     'mac_address' => 'म्याक ठेगाना',
+    'mac_required_for_dhcp' => 'डिएचसिपी खाताको लागि म्याक ठेगाना आवश्यक छ।',
+    'simultaneous_use' => 'एकैसाथ प्रयोग',
     'ip_pool' => 'आईपी पूल',
     'caller_id' => 'कलर आईडी',
     'personal_details' => 'व्यक्तिगत विवरण',

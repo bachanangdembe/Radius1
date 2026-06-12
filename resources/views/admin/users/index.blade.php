@@ -57,20 +57,20 @@
 <div class="card">
     <div class="card-body p-0">
         <div class="table-responsive">
-            <table class="table table-hover mb-0">
+            <table class="table table-hover mb-0" style="font-size:0.85rem">
                 <thead>
                     <tr>
-                        <th style="width:50px">{{ __('messages.s_no') }}</th>
-                        <th>{{ __('messages.username') }}</th>
-                        <th>{{ __('messages.name') }}</th>
+                        <th class="table-col-sno">{{ __('messages.s_no') }}</th>
+                        <th class="table-col-sort" onclick="window.location='{{ request()->fullUrlWithQuery(['sort' => 'username', 'dir' => request('sort') === 'username' && request('dir') === 'asc' ? 'desc' : 'asc']) }}'">{{ __('messages.username') }} {!! request('sort') === 'username' ? (request('dir') === 'asc' ? '&#9650;' : '&#9660;') : '' !!}</th>
+                        <th class="table-col-sort" onclick="window.location='{{ request()->fullUrlWithQuery(['sort' => 'firstname', 'dir' => request('sort') === 'firstname' && request('dir') === 'asc' ? 'desc' : 'asc']) }}'">{{ __('messages.name') }} {!! request('sort') === 'firstname' ? (request('dir') === 'asc' ? '&#9650;' : '&#9660;') : '' !!}</th>
                         <th>{{ __('messages.email') }}</th>
                         <th>{{ __('messages.mobile') }}</th>
                         <th>{{ __('messages.service') }}</th>
-                        <th>{{ __('messages.owner') }}</th>
-                        <th>{{ __('messages.status') }}</th>
-                        <th>{{ __('messages.expiration') }}</th>
-                        <th>{{ __('messages.registered') }}</th>
-                        <th>{{ __('messages.actions') }}</th>
+                        <th class="table-col-owner table-col-sort" onclick="window.location='{{ request()->fullUrlWithQuery(['sort' => 'owner', 'dir' => request('sort') === 'owner' && request('dir') === 'asc' ? 'desc' : 'asc']) }}'">{{ __('messages.owner') }} {!! request('sort') === 'owner' ? (request('dir') === 'asc' ? '&#9650;' : '&#9660;') : '' !!}</th>
+                        <th class="table-col-status">{{ __('messages.status') }}</th>
+                        <th class="table-col-sort" onclick="window.location='{{ request()->fullUrlWithQuery(['sort' => 'expiration', 'dir' => request('sort') === 'expiration' && request('dir') === 'asc' ? 'desc' : 'asc']) }}'">{{ __('messages.expiration') }} {!! request('sort') === 'expiration' ? (request('dir') === 'asc' ? '&#9650;' : '&#9660;') : '' !!}</th>
+                        <th class="table-col-sort" onclick="window.location='{{ request()->fullUrlWithQuery(['sort' => 'createdon', 'dir' => request('sort') === 'createdon' && request('dir') === 'asc' ? 'desc' : 'asc']) }}'">{{ __('messages.registered') }} {!! request('sort') === 'createdon' ? (request('dir') === 'asc' ? '&#9650;' : '&#9660;') : '' !!}</th>
+                        <th class="table-col-actions">{{ __('messages.actions') }}</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -92,14 +92,14 @@
                             }
                         @endphp
                         <tr class="{{ $rowClass }}">
-                            <td>{{ $users->firstItem() + $loop->index }}</td>
+                            <td class="table-col-sno">{{ $users->firstItem() + $loop->index }}</td>
                             <td><a href="{{ route('admin.users.show', $user->username) }}" class="text-decoration-none {{ $isOnline ? 'text-info fw-bold' : ($isGraced ? 'text-warning' : ($isExpired ? 'text-danger' : ($user->enableuser ? '' : 'text-muted'))) }}">{{ $user->username }}</a></td>
                             <td>{{ $user->firstname }} {{ $user->lastname }}</td>
                             <td>{{ $user->email ?? '-' }}</td>
                             <td>{{ $user->mobile ?? '-' }}</td>
                             <td>{{ $user->service ?? '-' }}</td>
-                            <td>{{ $user->owner ?? '-' }}</td>
-                            <td>
+                            <td class="table-col-owner">{{ $user->owner ?? '-' }}</td>
+                            <td class="table-col-status">
                                 @if($isOnline)
                                     <span class="badge bg-info text-white"><i class="bi bi-wifi"></i> {{ __('messages.online') }}</span>
                                 @elseif($isGraced)
@@ -120,7 +120,7 @@
                                 @endif
                             </td>
                             <td>{{ $user->createdon ? \Carbon\Carbon::parse($user->createdon)->format('Y-m-d') : '-' }}</td>
-                            <td>
+                            <td class="table-col-actions">
                                 <div class="d-flex gap-1">
                                 <a href="{{ route('admin.users.show', $user->username) }}" class="btn btn-sm btn-outline-secondary" title="{{ __('messages.view') }}"><i class="bi bi-eye"></i></a>
                                 @if($isOnline && auth('manager')->user()->maintain_aps)

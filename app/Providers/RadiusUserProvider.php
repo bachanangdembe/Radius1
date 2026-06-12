@@ -13,8 +13,14 @@ class RadiusUserProvider extends EloquentUserProvider
         $plain = $credentials['password'];
         $hashed = $user->getAuthPassword();
 
+        if (!$hashed) return false;
+
         if (strlen($hashed) === 60 && preg_match('/^\$2[ayb]\$/', $hashed)) {
             return Hash::check($plain, $hashed);
+        }
+
+        if (preg_match('/^[0-9a-f]{32}$/i', $hashed)) {
+            return md5($plain) === $hashed;
         }
 
         return $hashed === $plain;

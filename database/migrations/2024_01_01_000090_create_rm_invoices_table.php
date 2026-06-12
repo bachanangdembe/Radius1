@@ -30,7 +30,7 @@ class CreateRmInvoicesTable extends Migration
             $table->bigInteger('new_dl_limit')->nullable();
             $table->bigInteger('new_ul_limit')->nullable();
             $table->bigInteger('new_total_limit')->nullable();
-            $table->date('new_expiration')->nullable();
+            $table->dateTime('new_expiration')->nullable();
             $table->integer('new_online_time')->nullable();
             $table->decimal('balance', 10, 2)->nullable();
             $table->string('gw_transaction_id', 128)->nullable();

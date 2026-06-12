@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Ucp\Auth;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Hash;
+
 
 class ForgotPasswordController extends Controller
 {
@@ -32,7 +32,7 @@ class ForgotPasswordController extends Controller
             return back()->withErrors(['mobile' => __('messages.mobile_mismatch')])->withInput();
         }
 
-        $user->password = Hash::make($request->password);
+        $user->password = $request->password;
         $user->save();
 
         return redirect()->route('ucp.login')->with('success', __('messages.password_reset_success'));
